@@ -13,7 +13,7 @@ verbs: get=GET, create=POST, set=PUT, patch=PATCH, delete=DELETE (all but get ch
 flags[10]:
   --<param> <value> (path placeholders and query parameters), --body <json|@file>, --<field> <value> (body fields), -n/--dry-run, --confirm, --fields a,b.c|all, --limit N, --full, --show-secrets, --timeout <seconds>
 config (env or KEY=VALUE file):
-  KARGO_URL, KARGO_TOKEN (or \`login\`), KARGO_PROJECT (default {project}), CF_ACCESS_CLIENT_ID + CF_ACCESS_CLIENT_SECRET (else cloudflared session), KARGO_CF_ACCESS=off, KARGO_ADMIN_PASSWORD, KARGO_INSECURE=1, KARGO_AXI_CONFIG (file)
+  KARGO_URL, KARGO_TOKEN (or \`login\`), KARGO_PROJECT (default {project}), CF_ACCESS_CLIENT_ID + CF_ACCESS_CLIENT_SECRET (else cloudflared session), KARGO_CF_ACCESS=off, KARGO_CLOUDFLARED=<path>, KARGO_ADMIN_PASSWORD, KARGO_INSECURE=1, KARGO_AXI_CONFIG (file)
 examples:
   kargo-axi
   kargo-axi ls / --grep promot

@@ -35,6 +35,11 @@ describe("Cloudflare Access", () => {
     expect((await get({ PATH, KARGO_CF_ACCESS: "off" })).headers["cf-access-token"]).toBeUndefined();
   });
 
+  it("runs the cloudflared named by KARGO_CLOUDFLARED when PATH has none", async () => {
+    const { headers } = await get({ KARGO_CLOUDFLARED: join(fakeCloudflared("a.b.c"), "cloudflared") });
+    expect(headers["cf-access-token"]).toBe("a.b.c");
+  });
+
   it("works with no cloudflared and no session", async () => {
     for (const PATH of ["/nonexistent", fakeCloudflared()]) {
       const r = await get({ PATH });

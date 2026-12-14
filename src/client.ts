@@ -18,7 +18,7 @@ export type Access = { mode: "service token" | "cloudflared session" | "none"; h
 /** The user's Cloudflare Access session token, if `cloudflared` is installed and logged in. */
 function cloudflaredToken(cfg: Config): Promise<string | undefined> {
   return new Promise((done) => {
-    execFile("cloudflared", ["access", "token", `-app=${cfg.url}`], { env: cfg.env, timeout: 15_000 }, (err, stdout) => {
+    execFile(cfg.cloudflaredBin, ["access", "token", `-app=${cfg.url}`], { env: cfg.env, timeout: 15_000 }, (err, stdout) => {
       const token = stdout.trim();
       done(!err && /^[\w-]+\.[\w-]+\.[\w-]+$/.test(token) ? token : undefined);
     });
@@ -51,7 +51,7 @@ function accessError(cfg: Config): AxiError {
   return new AxiError("Blocked by Cloudflare Access", "AUTH_ERROR", [
     cfg.cfId
       ? "Check CF_ACCESS_CLIENT_ID/CF_ACCESS_CLIENT_SECRET and that the Access policy allows this service token (Service Auth)"
-      : `Run \`cloudflared access login ${cfg.url}\`, or set CF_ACCESS_CLIENT_ID + CF_ACCESS_CLIENT_SECRET`,
+      : `Run \`cloudflared access login ${cfg.url}\` (set KARGO_CLOUDFLARED=<path> if it is not on PATH), or set CF_ACCESS_CLIENT_ID + CF_ACCESS_CLIENT_SECRET`,
   ]);
 }
 

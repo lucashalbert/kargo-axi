@@ -21,6 +21,7 @@ Environment variables, or `KEY=VALUE` lines in `~/.config/kargo-axi/config` (or 
 | `KARGO_PROJECT` | Default for the `{project}` path segment |
 | `CF_ACCESS_CLIENT_ID` + `CF_ACCESS_CLIENT_SECRET` | Cloudflare Access service token |
 | `KARGO_CF_ACCESS` | `off` to never ask `cloudflared` for a session |
+| `KARGO_CLOUDFLARED` | Path to `cloudflared` when it is not on `PATH` |
 | `KARGO_ADMIN_PASSWORD` | For `kargo-axi login --admin` |
 | `KARGO_INSECURE` | `1` to skip TLS verification of `KARGO_URL` (or `--insecure`); prefer `NODE_EXTRA_CA_CERTS=<ca.pem>` |
 
