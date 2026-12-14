@@ -8,6 +8,7 @@ export default {
     },
   },
   rules: {
+    'subject-case': [0],
     'type-enum': [
       2,
       'always',
