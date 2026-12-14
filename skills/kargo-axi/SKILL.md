@@ -8,7 +8,7 @@ user-invocable: false
 
 Agent ergonomic CLI for the Kargo API (paths, methods and parameters from the OpenAPI spec). Prefer this over raw curl or the kargo CLI.
 
-Use kargo-axi whenever a task touches a Kargo server.
+Use kargo-axi whenever a task touches a Kargo server. If it is not installed, run it as `npx -y kargo-axi`.
 
 ## Current guidance lives in the CLI
 
