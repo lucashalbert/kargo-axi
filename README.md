@@ -60,6 +60,7 @@ kargo-axi create /v1beta1/resources --body @manifests.yaml --confirm
 - Verbs: `get`=GET, `create`=POST, `set`=PUT, `patch`=PATCH, `delete`=DELETE. All but `get` exit 2 without `--confirm`; `-n`/`--dry-run` prints the request and sends nothing.
 - Path placeholders are flags (`--stage test`) or part of the path. Query parameters are typed flags; repeat one for a list.
 - Bodies: `--body <json|@file>` (manifests: YAML or JSON). Documented body properties are flags too, merged over `--body`; objects and arrays take JSON.
+- `/v1beta1/resources` writes list what changed (`--full` for the manifests). Creating an API token prints it decoded, once.
 - Lists show up to 4 columns; `--fields a,b.c|all`, `--limit N` (default 100, `0` = all), `--full`.
 - Secret values are masked in output; `--show-secrets` reveals them (required to create an API token, which is returned once). `--dry-run` always masks.
 - Streams (`--watch`, AnalysisRun logs) stop after `--timeout` seconds (default 30); watch also stops after `--limit` events, logs keep the last `--limit` lines.
@@ -83,6 +84,7 @@ npm install
 npm run lint
 npm test                      # fake Kargo, fake OIDC issuer, fake cloudflared
 npm run build:skill           # -- --check in CI
+KARGO_LIVE=1 KARGO_URL=<url> KARGO_ADMIN_PASSWORD=<pw> npm test -- live   # disposable Kargo only; setup in test/live.test.ts
 ```
 
 MIT

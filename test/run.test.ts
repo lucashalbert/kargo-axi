@@ -9,6 +9,7 @@ const stage = (name: string) => ({
   spec: { requestedFreight: [] },
   status: { health: { status: "Healthy" }, conditions: [{ type: "Ready", status: "True" }] },
 });
+const MINTED = `new.${"x".repeat(900)}.token`;
 const sse = (...events: string[]) => events.map((e) => `${e}\n\n`).join("");
 
 describe("calls", () => {
@@ -23,7 +24,10 @@ describe("calls", () => {
       "GET /v1beta1/projects/demo/repo-credentials/r": () => ({ body: { kind: "Secret", metadata: { name: "r" }, data: { repoURL: "aHR0cA==", password: "aHVudGVyMg==" }, stringData: { other: "hunter2" } } }),
       "DELETE /v1beta1/projects/demo/stages/gone": () => ({ status: 404, body: { error: "stage not found" } }),
       "POST /v1beta1/resources": () => ({ status: 201, body: { results: [{ error: "already exists" }] } }),
-      "POST /v1beta1/projects/demo/roles/r/api-tokens": () => ({ status: 201, body: { kind: "Secret", metadata: { name: "n" }, data: { token: "bmV3" } } }),
+      "POST /v1beta1/projects/demo/roles/r/api-tokens": () => ({ status: 201, body: { kind: "Secret", metadata: { name: "n" }, data: { token: Buffer.from(MINTED).toString("base64") } } }),
+      "PUT /v1beta1/resources": () => ({ body: { results: [{ updatedResourceManifest: { kind: "Stage", metadata: { name: "test", namespace: "demo" }, spec: {} } }] } }),
+      "GET /v1beta1/projects/demo/api-tokens": () => ({ body: { metadata: {}, items: null } }),
+      "GET /v1beta1/projects/demo/api-tokens/n": () => ({ body: { metadata: { labels: { "kargo.akuity.io/api-token": "true" } } } }),
       "GET /v1beta1/projects/demo/analysis-runs/a/logs": () => ({ body: sse("data: hel", "data: lo\ndata: wor", "data: ld") }),
       "GET /v1beta1/projects/demo/warehouses": () => ({ status: 403, body: { error: "forbidden" } }),
     });
@@ -118,7 +122,13 @@ describe("calls", () => {
     const before = server.seen.length;
     expect((await run(argv, env)).code).toBe(2);
     expect(server.seen.length).toBe(before);
-    expect((await run([...argv, "--show-secrets"], env)).out).toContain("bmV3");
+    expect((await run([...argv, "--show-secrets"], env)).out).toContain(MINTED);
+  });
+
+  it("summarizes applied manifests, empty Go lists and secret-named flags", async () => {
+    expect((await run(["set", "/v1beta1/resources", "--body", "kind: Stage", "--confirm"], env)).out).toContain("updated,Stage,test,demo");
+    expect((await run(["get", `${P}/api-tokens`], env)).out).toContain("0 results");
+    expect((await run(["get", `${P}/api-tokens/n`], env)).out).toContain('api-token": "true"');
   });
 
   it("collects log chunks and watch events from SSE", async () => {

@@ -8,7 +8,7 @@ const sample: Record<string, string> = { string: "x", boolean: "true", integer: 
 describe("command tree", () => {
   let server: Awaited<ReturnType<typeof fakeServer>>;
   beforeAll(async () => {
-    server = await fakeServer({}, (s) => (s.headers.accept === "text/event-stream" ? { body: "data: hi\n\n" } : { body: {} }));
+    server = await fakeServer({}, (s) => (s.headers.accept === "text/event-stream" ? { body: "data: hi\n\n" } : { body: { data: { token: "dA==" } } }));
   });
   afterAll(() => server.close());
 

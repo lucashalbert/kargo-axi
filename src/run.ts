@@ -75,6 +75,23 @@ async function preview(cfg: Config, req: Req, template: string): Promise<Out> {
   };
 }
 
+/** The one chance to read a new token: decoded from the Secret and never truncated. */
+function mintedToken(secret: any): Out {
+  const token = secret?.data?.token ? Buffer.from(secret.data.token, "base64").toString() : secret?.stringData?.token;
+  if (!token) throw new AxiError("The server's reply carries no token", "RUNTIME_ERROR", ["Delete the new API token and create it again"]);
+  return { name: secret.metadata?.name, token, help: ["Use it as KARGO_TOKEN; it cannot be read again"] };
+}
+
+/** /resources echoes every manifest back; list what changed instead. */
+function applied(results: Record<string, any>[]): Out {
+  const rows = results.flatMap((r) =>
+    Object.entries(r)
+      .filter(([k]) => k.endsWith("ResourceManifest"))
+      .map(([k, m]) => ({ action: k.slice(0, -"ResourceManifest".length), kind: m.kind, name: m.metadata?.name, namespace: m.metadata?.namespace ?? null })),
+  );
+  return { resources: rows.length ? rows : "0 results", help: ["Add `--full` to see the returned manifests"] };
+}
+
 async function watch(cfg: Config, req: Req, p: Parsed, logs: boolean): Promise<Out> {
   const { limit, timeout } = p.control;
   let text = "";
@@ -147,6 +164,8 @@ export async function callCommand(verb: string, args: string[], cfg: Config): Pr
   const failed = ((reply.data as any)?.results ?? []).map((x: any) => x?.error).filter(Boolean);
   if (WRITE(method) && failed.length) throw new AxiError(`${failed.length} manifest(s) failed: ${failed.join("; ")}`, "RUNTIME_ERROR", ["The other manifests were applied"]);
 
+  if (mintsToken(e)) return mintedToken(reply.data);
+  if (failed.length === 0 && (reply.data as any)?.results && !p.control.full) return applied((reply.data as any).results);
   const data = p.control.showSecrets ? reply.data : redact(reply.data, holdsSecrets(r.template));
   if (WRITE(method) && (data === null || data === "")) return { result: `ok (${method} ${real})` };
   const key = last(r.template.replace(/\/\{[^}]+\}$/, "")).replace(/[^\w-]/g, "_") || "data";

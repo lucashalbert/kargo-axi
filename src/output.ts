@@ -21,7 +21,8 @@ export function redact(v: unknown, secretData = false): unknown {
   const isSecret = secretData || v.kind === "Secret";
   return Object.fromEntries(
     Object.entries(v).map(([k, x]) => {
-      if (typeof x === "string" && SECRET.test(k) && !NOT_SECRET.test(k)) return [k, REDACTED];
+      // "true"/"false" are flags, not secrets (label `rbac.kargo.akuity.io/api-token: "true"`).
+      if (typeof x === "string" && SECRET.test(k) && !NOT_SECRET.test(k) && !/^(true|false)?$/.test(x)) return [k, REDACTED];
       if (isSecret && (k === "data" || k === "stringData") && isObj(x)) {
         return [k, Object.fromEntries(Object.entries(x).map(([n, val]) => [n, PUBLIC_DATA.test(n) ? val : REDACTED]))];
       }
@@ -68,6 +69,7 @@ export function flatten(o: Row): Row {
 export function rowsOf(data: unknown): { rows: unknown[]; total?: number } | undefined {
   if (Array.isArray(data)) return { rows: data };
   if (!isObj(data)) return undefined;
+  if (data.items === null) return { rows: [] }; // Go's empty slice
   if (Array.isArray(data.items)) return { rows: data.items, total: typeof data.total === "number" ? data.total : undefined };
   if (isObj(data.groups)) return { rows: Object.values(data.groups).flatMap((g: any) => g?.items ?? []) };
   return undefined;
