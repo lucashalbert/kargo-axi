@@ -5,10 +5,11 @@ Agent-ergonomic ([AXI](https://github.com/kunchenguid/axi)) CLI for the [Kargo A
 ## Install
 
 ```sh
-npm i -g github:lucashalbert/kargo-axi
+npx -y kargo-axi            # run without installing
+npm i -g kargo-axi          # or install; the examples below assume this
 ```
 
-Agent integration (pick either): `kargo-axi setup hooks` (session-start dashboard for Claude Code, Codex, OpenCode) or `npx skills add lucashalbert/kargo-axi --skill kargo-axi`.
+Agent integration (pick either): `kargo-axi setup hooks` (session-start dashboard for Claude Code, Codex, OpenCode; needs the global install) or `npx skills add lucashalbert/kargo-axi --skill kargo-axi`.
 
 ## Configure
 

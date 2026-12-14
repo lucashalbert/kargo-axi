@@ -50,6 +50,10 @@ type MainOptions = { argv?: string[]; stdout?: { write: (s: string) => unknown }
 
 /** Install hooks and report what is actually present afterwards; never claims success it did not verify. */
 export function setupHooks(options: InstallSessionStartHooksOptions = {}) {
+  // Under npx the SDK would write a bare `kargo-axi` command that only exists inside this npx run.
+  if (/[\\/]_npx[\\/]/.test(options.execPath ?? process.argv[1] ?? "")) {
+    throw new AxiError("No hooks installed: running from the npx cache", "VALIDATION_ERROR", ["Run `npm i -g kargo-axi`, then `kargo-axi setup hooks`"]);
+  }
   const errors: string[] = [];
   installSessionStartHooks({ ...options, onError: (m) => errors.push(m) });
   let status;

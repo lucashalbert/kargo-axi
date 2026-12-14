@@ -17,7 +17,7 @@ user-invocable: false
 
 ${DESCRIPTION}
 
-Use kargo-axi whenever a task touches a Kargo server.
+Use kargo-axi whenever a task touches a Kargo server. If it is not installed, run it as \`npx -y kargo-axi\`.
 
 ## Current guidance lives in the CLI
 
