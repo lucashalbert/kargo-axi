@@ -17,6 +17,8 @@ export type Config = {
   /** The `cloudflared` binary, for when it is not on PATH. */
   cloudflaredBin: string;
   insecure: boolean;
+  /** Opens the OIDC login instead of the system default: an app name on macOS, a command elsewhere. */
+  browser?: string;
   /** Directory holding the config file and the cached login. */
   dir: string;
   env: NodeJS.ProcessEnv;
@@ -62,6 +64,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     cloudflared: !/^(off|0|false|no)$/i.test(e("KARGO_CF_ACCESS") ?? ""),
     cloudflaredBin: e("KARGO_CLOUDFLARED") ?? "cloudflared",
     insecure: /^(1|true|yes)$/i.test(e("KARGO_INSECURE") ?? ""),
+    browser: e("KARGO_BROWSER"),
     dir,
     env,
   };

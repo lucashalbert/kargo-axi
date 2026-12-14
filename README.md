@@ -22,6 +22,7 @@ Environment variables, or `KEY=VALUE` lines in `~/.config/kargo-axi/config` (or 
 | `CF_ACCESS_CLIENT_ID` + `CF_ACCESS_CLIENT_SECRET` | Cloudflare Access service token |
 | `KARGO_CF_ACCESS` | `off` to never ask `cloudflared` for a session |
 | `KARGO_CLOUDFLARED` | Path to `cloudflared` when it is not on `PATH` |
+| `KARGO_BROWSER` | Browser for `login` instead of the system default: app name on macOS (`Brave Browser`), command on Linux/Windows (`brave-browser`) |
 | `KARGO_ADMIN_PASSWORD` | For `kargo-axi login --admin` |
 | `KARGO_INSECURE` | `1` to skip TLS verification of `KARGO_URL` (or `--insecure`); prefer `NODE_EXTRA_CA_CERTS=<ca.pem>` |
 
@@ -29,7 +30,7 @@ Environment variables, or `KEY=VALUE` lines in `~/.config/kargo-axi/config` (or 
 
 - **No Cloudflare**: nothing to set.
 - **Service token**: set `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`; the Access application needs a *Service Auth* policy for it.
-- **Your SSO session**: install [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) and run `cloudflared access login https://kargo.example.com`. kargo-axi reads the token with `cloudflared access token`; when it is missing or expired the error prints that login command.
+- **Your SSO session**: install [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) and run `cloudflared access login https://kargo.example.com`. kargo-axi reads the token with `cloudflared access token`; when it is missing or expired the error prints that login command. `cloudflared` has no browser setting and opens the default one; to use another, paste the URL it prints into it.
 
 These headers go only to the `KARGO_URL` origin.
 
@@ -37,6 +38,7 @@ These headers go only to the `KARGO_URL` origin.
 
 ```sh
 kargo-axi login                 # OIDC authorization code + PKCE, loopback redirect
+kargo-axi login --browser "Brave Browser"   # or KARGO_BROWSER
 kargo-axi login --device-code   # if the identity provider supports it
 kargo-axi login --admin         # admin account, password from KARGO_ADMIN_PASSWORD
 kargo-axi logout

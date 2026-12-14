@@ -215,16 +215,17 @@ export function lsCommand(args: string[]): Out {
 
 export async function loginCommand(args: string[], cfg: Config): Promise<Out> {
   const o = { admin: false, deviceCode: false, port: 0, browser: true };
-  let insecure = cfg.insecure;
+  let { insecure, browser } = cfg;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--admin") o.admin = true;
     else if (args[i] === "--device-code") o.deviceCode = true;
     else if (args[i] === "--no-browser") o.browser = false;
     else if (args[i] === "--insecure") insecure = true;
+    else if (args[i] === "--browser" && args[i + 1]) browser = args[++i];
     else if (args[i] === "--port" && /^\d+$/.test(args[i + 1] ?? "") && Number(args[i + 1]) < 65536) o.port = Number(args[++i]);
-    else throw bad(`Unknown or incomplete argument ${args[i]} for \`login\``, ["Valid: --device-code --port <n> --no-browser --admin --insecure"]);
+    else throw bad(`Unknown or incomplete argument ${args[i]} for \`login\``, ["Valid: --device-code --port <n> --browser <app|command> --no-browser --admin --insecure"]);
   }
-  const l = await login({ ...cfg, insecure }, o);
+  const l = await login({ ...cfg, insecure, browser }, o);
   return {
     login: `ok (${cfg.url})`,
     refresh: l.refreshToken ? "automatic" : "none; log in again when it expires",

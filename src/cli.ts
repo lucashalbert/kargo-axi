@@ -13,7 +13,7 @@ verbs: get=GET, create=POST, set=PUT, patch=PATCH, delete=DELETE (all but get ch
 flags[10]:
   --<param> <value> (path placeholders and query parameters), --body <json|@file>, --<field> <value> (body fields), -n/--dry-run, --confirm, --fields a,b.c|all, --limit N, --full, --show-secrets, --timeout <seconds>
 config (env or KEY=VALUE file):
-  KARGO_URL, KARGO_TOKEN (or \`login\`), KARGO_PROJECT (default {project}), CF_ACCESS_CLIENT_ID + CF_ACCESS_CLIENT_SECRET (else cloudflared session), KARGO_CF_ACCESS=off, KARGO_CLOUDFLARED=<path>, KARGO_ADMIN_PASSWORD, KARGO_INSECURE=1, KARGO_AXI_CONFIG (file)
+  KARGO_URL, KARGO_TOKEN (or \`login\`), KARGO_PROJECT (default {project}), CF_ACCESS_CLIENT_ID + CF_ACCESS_CLIENT_SECRET (else cloudflared session), KARGO_CF_ACCESS=off, KARGO_CLOUDFLARED=<path>, KARGO_BROWSER, KARGO_ADMIN_PASSWORD, KARGO_INSECURE=1, KARGO_AXI_CONFIG (file)
 examples:
   kargo-axi
   kargo-axi ls / --grep promot
@@ -30,9 +30,10 @@ examples:
   kargo-axi ls /v1beta1/projects/{project}
   kargo-axi ls / --grep credentials
 `,
-  login: `usage: kargo-axi login [--device-code] [--port <n>] [--no-browser] [--admin] [--insecure]
+  login: `usage: kargo-axi login [--device-code] [--port <n>] [--browser <app|command>] [--no-browser] [--admin] [--insecure]
 Log in through Kargo's OIDC provider (authorization code + PKCE); the token is cached mode 0600 and refreshed.
 --device-code finishes on another device; --port fixes the callback port; --admin uses KARGO_ADMIN_PASSWORD.
+--browser (or KARGO_BROWSER) picks who opens the URL: an app name on macOS, a command elsewhere.
 examples:
   kargo-axi login
   kargo-axi login --device-code

@@ -1,4 +1,4 @@
-import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -48,6 +48,27 @@ export function fakeCloudflared(token?: string): string {
   writeFileSync(bin, token ? `#!/bin/sh\necho "${token}"\n` : "#!/bin/sh\necho 'Unable to find token for provided application.'\nexit 1\n");
   chmodSync(bin, 0o755);
   return dir;
+}
+
+/** A fake browser (also installed as `open`, for macOS) that records its arguments, one per line. */
+export function fakeBrowser(exit = 0) {
+  const dir = tmp();
+  const out = join(dir, "args");
+  for (const name of ["browser", "open"]) {
+    writeFileSync(join(dir, name), `#!/bin/sh\nprintf '%s\\n' "$@" end > "${out}"\nexit ${exit}\n`);
+    chmodSync(join(dir, name), 0o755);
+  }
+  const args = async () => {
+    for (let i = 0; i < 200; i++) {
+      try {
+        const lines = readFileSync(out, "utf8").split("\n");
+        if (lines.at(-2) === "end") return lines.slice(0, -2);
+      } catch {}
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    throw new Error("the browser was not opened");
+  };
+  return { dir, bin: join(dir, "browser"), args };
 }
 
 export const jwt = (claims: object) => `eyJhbGciOiJub25lIn0.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.sig`;

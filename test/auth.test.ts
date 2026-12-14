@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { readFileSync, statSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { bearer, login } from "../src/auth.js";
 import { loadConfig } from "../src/config.js";
-import { baseEnv, fakeCloudflared, fakeServer, jwt, run } from "./helpers.js";
+import { baseEnv, fakeBrowser, fakeCloudflared, fakeServer, jwt, run } from "./helpers.js";
 
 const later = () => Math.floor(Date.now() / 1000) + 3600;
 const projects = () => ({ body: { items: [], total: 0 } });
@@ -122,6 +122,31 @@ describe("Kargo login", () => {
     expect(await bearer(loadConfig(e))).toBe(id);
     // Another server never gets this token.
     await expect(bearer(loadConfig({ ...e, KARGO_URL: "http://127.0.0.1:1" }))).rejects.toThrow("Not logged in");
+  });
+
+  it("opens the chosen browser with the URL as one argument; --browser beats KARGO_BROWSER", async () => {
+    const [envBrowser, flagBrowser] = [fakeBrowser(), fakeBrowser()];
+    const e = env({ KARGO_BROWSER: envBrowser.bin, PATH: envBrowser.dir });
+    for (const [argv, b] of [[["login"], envBrowser], [["login", "--browser", flagBrowser.bin], flagBrowser]] as const) {
+      // macOS launches `open -a <app> <url>` from PATH; elsewhere the command itself gets the URL.
+      const done = run([...argv], { ...e, PATH: b.dir });
+      const args = await b.args();
+      expect(args.slice(0, -1)).toEqual(process.platform === "darwin" ? ["-a", b.bin] : []);
+      const auth = new URL(args.at(-1)!);
+      await fetch(`${auth.searchParams.get("redirect_uri")}?code=good&state=${auth.searchParams.get("state")}`);
+      expect((await done).code).toBe(0);
+    }
+  });
+
+  it("says so, with the URL already printed, when the chosen browser fails", async () => {
+    const b = fakeBrowser(1);
+    const lines: string[] = [];
+    const done = login(loadConfig(env({ KARGO_BROWSER: b.bin, PATH: b.dir })), { log: (m) => lines.push(m) });
+    const auth = new URL((await b.args()).at(-1)!);
+    await vi.waitFor(() => expect(lines.join("\n")).toContain(`Could not open ${b.bin}`));
+    expect(lines[0]).toContain(auth.toString());
+    await fetch(`${auth.searchParams.get("redirect_uri")}?code=good&state=${auth.searchParams.get("state")}`);
+    await done;
   });
 
   it("device code flow, then logout", async () => {

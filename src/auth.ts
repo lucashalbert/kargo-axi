@@ -119,10 +119,16 @@ export async function login(cfg: Config, o: LoginOptions = {}): Promise<Login> {
 
 type Provider = Awaited<ReturnType<typeof provider>>;
 
-function openBrowser(cfg: Config, url: string): void {
-  const [cmd, ...args] =
-    process.platform === "darwin" ? ["open"] : process.platform === "win32" ? ["rundll32", "url.dll,FileProtocolHandler"] : ["xdg-open"];
-  spawn(cmd, [...args, url], { env: cfg.env, stdio: "ignore", detached: true }).on("error", () => {}).unref();
+/** The system default, or `cfg.browser`. The URL is always its own argument, never shell text. */
+function openBrowser(cfg: Config, url: string, log: (m: string) => void): void {
+  const mac = process.platform === "darwin";
+  const system = mac ? ["open"] : process.platform === "win32" ? ["rundll32", "url.dll,FileProtocolHandler"] : ["xdg-open"];
+  const [cmd, ...args] = !cfg.browser ? system : mac ? ["open", "-a", cfg.browser] : [cfg.browser];
+  const failed = () => cfg.browser && log(`Could not open ${cfg.browser}; open the URL above yourself.`);
+  spawn(cmd, [...args, url], { env: cfg.env, stdio: "ignore", detached: true })
+    .on("error", failed)
+    .on("exit", (code) => code && failed())
+    .unref();
 }
 
 async function codeFlow(cfg: Config, p: Provider, o: LoginOptions, log: (m: string) => void): Promise<Tokens> {
@@ -159,8 +165,9 @@ async function codeFlow(cfg: Config, p: Provider, o: LoginOptions, log: (m: stri
         code_challenge_method: "S256",
       }))
         auth.searchParams.set(k, v);
-      log(`To log in, open this URL in a browser on this machine:\n\n${auth}\n`);
-      if (o.browser !== false) openBrowser(cfg, auth.toString());
+      const opening = o.browser !== false && cfg.browser ? ` (opening it with ${cfg.browser})` : "";
+      log(`To log in, open this URL in a browser on this machine${opening}:\n\n${auth}\n`);
+      if (o.browser !== false) openBrowser(cfg, auth.toString(), log);
     });
     const r = await postForm(cfg, p.meta.token_endpoint, { grant_type: "authorization_code", code, redirect_uri: redirect, client_id: p.clientId, code_verifier: verifier });
     if (r.status !== 200) throw fail(`Token exchange failed: HTTP ${r.status}: ${r.message}`);
