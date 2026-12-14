@@ -1,0 +1,38 @@
+{
+  "name": "kargo-axi",
+  "version": "0.1.0",
+  "description": "AXI-compliant Kargo API CLI: token-efficient TOON output, one generic engine over the OpenAPI spec",
+  "type": "module",
+  "license": "MIT",
+  "author": "Lucas Halbert",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lucashalbert/kargo-axi.git"
+  },
+  "keywords": ["kargo", "gitops", "cli", "agent", "axi", "toon"],
+  "bin": {
+    "kargo-axi": "./dist/bin/kargo-axi.js"
+  },
+  "files": ["dist", "skills/kargo-axi"],
+  "scripts": {
+    "build": "tsc && cp src/apidoc.json dist/src/ && chmod +x dist/bin/kargo-axi.js",
+    "lint": "tsc --noEmit -p test/tsconfig.json",
+    "test": "vitest run",
+    "dev": "tsx bin/kargo-axi.ts",
+    "update-schema": "tsx scripts/update-schema.ts",
+    "build:skill": "tsx scripts/build-skill.ts",
+    "prepare": "npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "axi-sdk-js": "^0.1.14"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^4.0.0"
+  }
+}
